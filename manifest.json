@@ -1,0 +1,22 @@
+{
+  "name": "犬の適性カロリー計算",
+  "short_name": "カロリー計算",
+  "description": "犬の適性カロリーを計算するアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffecd2",
+  "theme_color": "#ff8a65",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff8a65'/><text y='0.9em' font-size='90' x='50%' text-anchor='middle'>🐕</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff8a65'/><text y='0.9em' font-size='90' x='50%' text-anchor='middle'>🐕</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

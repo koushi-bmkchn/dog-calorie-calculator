@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ff8a65">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="カロリー計算">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🐕</text></svg>">
+    <title>🐕 犬の適性カロリー計算</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 32px;
+            padding: 36px 28px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(252, 182, 159, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #ff8a65;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header .icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 4px 8px rgba(255, 138, 101, 0.2));
+        }
+
+        .header p {
+            color: #ff8a65;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #ff8a65;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid #ffe0b2;
+            border-radius: 16px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #fff8f0;
+            color: #5d4037;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ffab91;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 138, 101, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff8a65 0%, #ff7043 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #fff3e0;
+            color: #ff8a65;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .result {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #ff8a65;
+            font-size: 20px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .calorie-card {
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe0b2 100%);
+            padding: 20px 12px;
+            border-radius: 18px;
+            text-align: center;
+            border: 2px solid #ffab91;
+        }
+
+        .card-label {
+            font-size: 13px;
+            color: #ff8a65;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .calorie-display-small {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .calorie-value-small {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ff7043;
+            line-height: 1;
+        }
+
+        .calorie-unit-small {
+            font-size: 12px;
+            color: #ff8a65;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .difference-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .difference-card.over {
+            border: 3px solid #ef5350;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffebee 100%);
+        }
+
+        .difference-card.under {
+            border: 3px solid #42a5f5;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e3f2fd 100%);
+        }
+
+        .difference-card.perfect {
+            border: 3px solid #66bb6a;
+            background: linear-gradient(135deg, #f4fdf7 0%, #e8f5e9 100%);
+        }
+
+        .difference-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .difference-text {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .difference-card.over .difference-text {
+            color: #ef5350;
+        }
+
+        .difference-card.under .difference-text {
+            color: #42a5f5;
+        }
+
+        .difference-card.perfect .difference-text {
+            color: #66bb6a;
+        }
+
+        .difference-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .difference-card.over .difference-value {
+            color: #ef5350;
+        }
+
+        .difference-card.under .difference-value {
+            color: #42a5f5;
+        }
+
+        .difference-card.perfect .difference-value {
+            color: #66bb6a;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #ffab91 0%, #ff8a65 100%);
+            padding: 22px;
+            border-radius: 18px;
+            text-align: center;
+            margin-bottom: 32px;
+            color: white;
+            box-shadow: 0 6px 16px rgba(255, 138, 101, 0.3);
+        }
+
+        .recommendation-title {
+            font-size: 15px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        .recommendation-amount {
+            font-size: 40px;
+            font-weight: 700;
+        }
+
+        .replacement-section {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 2px dashed #ffe0b2;
+        }
+
+        .replacement-title {
+            color: #1976d2;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .replacement-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .replacement-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            padding: 16px 12px;
+            border-radius: 16px;
+            border: 2px solid #64b5f6;
+        }
+
+        .replacement-label {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+            color: #1976d2;
+        }
+
+        .replacement-product {
+            font-size: 13px;
+            font-weight: 600;
+            color: #5d4037;
+            text-align: center;
+            margin-bottom: 12px;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+            white-space: pre-line;
+        }
+
+        .replacement-details {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .replacement-amount {
+            font-weight: 700;
+            color: #ff8a65;
+        }
+
+        .replacement-arrow {
+            color: #bbb;
+            font-weight: 700;
+        }
+
+        .replacement-calorie {
+            font-weight: 700;
+            color: #1976d2;
+            font-size: 18px;
+        }
+
+        .replacement-result {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .replacement-result.cut {
+            border: 3px solid #66bb6a;
+            background: linear-gradient(135deg, #f4fdf7 0%, #e8f5e9 100%);
+        }
+
+        .replacement-result.up {
+            border: 3px solid #ffa726;
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe0b2 100%);
+        }
+
+        .replacement-result.same {
+            border: 3px solid #78909c;
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+        }
+
+        .replacement-result-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .replacement-result-text {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .replacement-result.cut .replacement-result-text {
+            color: #66bb6a;
+        }
+
+        .replacement-result.up .replacement-result-text {
+            color: #ffa726;
+        }
+
+        .replacement-result.same .replacement-result-text {
+            color: #78909c;
+        }
+
+        .replacement-result-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .replacement-result.cut .replacement-result-value {
+            color: #66bb6a;
+        }
+
+        .replacement-result.up .replacement-result-value {
+            color: #ffa726;
+        }
+
+        .replacement-result.same .replacement-result-value {
+            color: #78909c;
+        }
+
+        .result-details {
+            background: linear-gradient(135deg, #fff8f0 0%, #ffe0b2 100%);
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 14px;
+            color: #5d4037;
+            border: 2px solid #ffab91;
+        }
+
+        .result-details p {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ffe0b2;
+        }
+
+        .result-details p:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .result-details strong {
+            color: #ff8a65;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #fff3e0;
+            border-left: 4px solid #ffb74d;
+            padding: 14px 18px;
+            margin-top: 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #e65100;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 28px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .calorie-value-small {
+                font-size: 32px;
+            }
+
+            .recommendation-amount {
+                font-size: 36px;
+            }
+
+            .replacement-product {
+                font-size: 12px;
+            }
+
+            .replacement-calorie {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">🐕</div>
+            <h1>犬の適性カロリー計算</h1>
+            <p>体重と活動量を入力してください</p>
+        </div>
+
+        <div id="calcForm">
+            <div class="form-group">
+                <label for="weight">🎯 体重（kg）</label>
+                <input type="number" id="weight" step="0.1" min="0.1" placeholder="例: 10.5">
+            </div>
+
+            <div class="form-group">
+                <label for="neutered">✂️ 避妊・去勢</label>
+                <select id="neutered">
+                    <option value="">選択してください</option>
+                    <option value="yes">済み</option>
+                    <option value="no">未実施</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="activity">🏃 活動量</label>
+                <select id="activity">
+                    <option value="">選択してください</option>
+                    <option value="1.0">低い（室内犬・シニア）</option>
+                    <option value="1.4">普通（一般的な成犬）</option>
+                    <option value="1.8">高い（活発・運動犬）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="lifestage">🎂 ライフステージ</label>
+                <select id="lifestage">
+                    <option value="">選択してください</option>
+                    <option value="puppy">子犬（成長期）</option>
+                    <option value="adult">成犬</option>
+                    <option value="senior">シニア犬（7歳以上）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="foodType">🍖 現在与えているフード</label>
+                <select id="foodType">
+                    <option value="">選択してください</option>
+                    <option value="380">子犬用（380kcal/100g）</option>
+                    <option value="350">成犬用（350kcal/100g）</option>
+                    <option value="300">ダイエット用（300kcal/100g）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="foodAmount">⚖️ 1日のフード給餌量（g）</label>
+                <input type="number" id="foodAmount" step="1" min="1" placeholder="例: 150">
+            </div>
+
+            <div class="form-group">
+                <label for="ourProduct">🌟 弊社商品（置き換え比較用）</label>
+                <select id="ourProduct">
+                    <option value="">選択してください</option>
+                    <option value="290">わんこのヘルシー食卓 さかな味（290kcal/100g）</option>
+                    <option value="320">わんこのヘルシー食卓 ミックス味（320kcal/100g）</option>
+                    <option value="330">わんこのヘルシー食卓 さつまいも味（330kcal/100g）</option>
+                    <option value="400">自然派わんこの厳選ごはん（400kcal/100g）</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-primary" id="calcButton">計算する</button>
+                <button type="button" class="btn btn-secondary" id="clearButton">クリア</button>
+            </div>
+        </div>
+
+        <div id="result" class="result">
+            <h3>📊 計算結果</h3>
+            
+            <div class="comparison-container">
+                <div class="calorie-card">
+                    <div class="card-label">適正カロリー</div>
+                    <div class="calorie-display-small">
+                        <div class="calorie-value-small" id="idealCalorie">0</div>
+                        <div class="calorie-unit-small">kcal / 日</div>
+                    </div>
+                </div>
+                
+                <div class="calorie-card">
+                    <div class="card-label">現在のカロリー</div>
+                    <div class="calorie-display-small">
+                        <div class="calorie-value-small" id="currentCalorie">0</div>
+                        <div class="calorie-unit-small">kcal / 日</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="difference-card" id="differenceCard">
+                <div class="difference-icon" id="differenceIcon">📊</div>
+                <div class="difference-text" id="differenceText"></div>
+                <div class="difference-value" id="differenceValue"></div>
+            </div>
+
+            <div class="recommendation-card" id="recommendationCard">
+                <div class="recommendation-title">💡 推奨給餌量</div>
+                <div class="recommendation-amount" id="recommendationAmount">-</div>
+            </div>
+
+            <div class="replacement-section">
+                <h4 class="replacement-title">🌟 弊社商品への置き換え効果</h4>
+                
+                <div class="replacement-comparison">
+                    <div class="replacement-card">
+                        <div class="replacement-label">現在のフード</div>
+                        <div class="replacement-product" id="currentProduct">-</div>
+                        <div class="replacement-details">
+                            <div class="replacement-amount" id="currentAmount">-</div>
+                            <div class="replacement-arrow">→</div>
+                            <div class="replacement-calorie" id="currentProductCalorie">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="replacement-card">
+                        <div class="replacement-label">弊社商品</div>
+                        <div class="replacement-product" id="ourProductName">-</div>
+                        <div class="replacement-details">
+                            <div class="replacement-amount" id="ourAmount">-</div>
+                            <div class="replacement-arrow">→</div>
+                            <div class="replacement-calorie" id="ourProductCalorie">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="replacement-result" id="replacementResult">
+                    <div class="replacement-result-icon" id="replacementIcon">✨</div>
+                    <div class="replacement-result-text" id="replacementText">-</div>
+                    <div class="replacement-result-value" id="replacementValue">-</div>
+                </div>
+            </div>
+
+            <div class="result-details">
+                <p><span>体重</span><strong id="resultWeight">-</strong></p>
+                <p><span>避妊・去勢</span><strong id="resultNeutered">-</strong></p>
+                <p><span>活動量</span><strong id="resultActivity">-</strong></p>
+                <p><span>ライフステージ</span><strong id="resultLifestage">-</strong></p>
+                <p><span>フード種類</span><strong id="resultFoodType">-</strong></p>
+                <p><span>現在の給餌量</span><strong id="resultFoodAmount">-</strong></p>
+            </div>
+            <div class="info-box">
+                💡 この値は目安です。個体差がありますので、体型を観察しながら調整してください。
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker登録
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').then(function(registration) {
+                    console.log('ServiceWorker registration successful');
+                }, function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+        function calculateCalories() {
+            try {
+                const weight = parseFloat(document.getElementById('weight').value);
+                const neutered = document.getElementById('neutered').value;
+                const activity = parseFloat(document.getElementById('activity').value);
+                const lifestage = document.getElementById('lifestage').value;
+                const foodType = parseFloat(document.getElementById('foodType').value);
+                const foodAmount = parseFloat(document.getElementById('foodAmount').value);
+                const ourProduct = parseFloat(document.getElementById('ourProduct').value);
+
+                if (!weight || !neutered || !activity || !lifestage || !foodType || !foodAmount || !ourProduct) {
+                    alert('すべての項目を入力してください。');
+                    return;
+                }
+
+                const idealCalorie = Math.round(70 * Math.pow(weight, 0.75) * activity);
+                const currentCalorie = Math.round((foodType * foodAmount) / 100);
+                const difference = currentCalorie - idealCalorie;
+                const differencePercent = Math.round((difference / idealCalorie) * 100);
+                const recommendedAmount = Math.round((idealCalorie * 100) / foodType);
+
+                document.getElementById('idealCalorie').textContent = idealCalorie.toLocaleString();
+                document.getElementById('currentCalorie').textContent = currentCalorie.toLocaleString();
+                document.getElementById('resultWeight').textContent = weight + ' kg';
+                document.getElementById('resultNeutered').textContent = neutered === 'yes' ? '済み' : '未実施';
+                
+                const activityText = {
+                    '1.0': '低い（室内犬・シニア）',
+                    '1.4': '普通（一般的な成犬）',
+                    '1.8': '高い（活発・運動犬）'
+                };
+                document.getElementById('resultActivity').textContent = activityText[activity.toString()];
+                
+                const lifestageText = {
+                    'puppy': '子犬（成長期）',
+                    'adult': '成犬',
+                    'senior': 'シニア犬（7歳以上）'
+                };
+                document.getElementById('resultLifestage').textContent = lifestageText[lifestage];
+                
+                const foodTypeText = {
+                    '380': '子犬用（380kcal/100g）',
+                    '350': '成犬用（350kcal/100g）',
+                    '300': 'ダイエット用（300kcal/100g）'
+                };
+                document.getElementById('resultFoodType').textContent = foodTypeText[foodType.toString()];
+                document.getElementById('resultFoodAmount').textContent = foodAmount + ' g';
+                document.getElementById('recommendationAmount').textContent = recommendedAmount + ' g / 日';
+                
+                const differenceCard = document.getElementById('differenceCard');
+                const differenceIcon = document.getElementById('differenceIcon');
+                const differenceText = document.getElementById('differenceText');
+                const differenceValue = document.getElementById('differenceValue');
+                
+                differenceCard.classList.remove('over', 'under', 'perfect');
+                
+                if (Math.abs(difference) <= idealCalorie * 0.05) {
+                    differenceCard.classList.add('perfect');
+                    differenceIcon.textContent = '✅';
+                    differenceText.textContent = '適正範囲内です';
+                    differenceValue.textContent = '良好';
+                } else if (difference > 0) {
+                    differenceCard.classList.add('over');
+                    differenceIcon.textContent = '⚠️';
+                    differenceText.textContent = 'カロリーオーバー';
+                    differenceValue.textContent = '+' + difference.toLocaleString() + ' kcal (' + differencePercent + '%)';
+                } else {
+                    differenceCard.classList.add('under');
+                    differenceIcon.textContent = '📉';
+                    differenceText.textContent = 'カロリー不足';
+                    differenceValue.textContent = difference.toLocaleString() + ' kcal (' + differencePercent + '%)';
+                }
+                
+                const ourProductCalorie = Math.round((foodAmount * ourProduct) / 100);
+                const calorieChange = ourProductCalorie - currentCalorie;
+                const changePercent = Math.round((calorieChange / currentCalorie) * 100);
+                
+                const ourProductNames = {
+                    '290': 'わんこのヘルシー食卓\nさかな味',
+                    '320': 'わんこのヘルシー食卓\nミックス味',
+                    '330': 'わんこのヘルシー食卓\nさつまいも味',
+                    '400': '自然派わんこの\n厳選ごはん'
+                };
+                
+                document.getElementById('currentProduct').textContent = foodTypeText[foodType.toString()];
+                document.getElementById('currentAmount').textContent = foodAmount + ' g';
+                document.getElementById('currentProductCalorie').textContent = currentCalorie + ' kcal';
+                
+                document.getElementById('ourProductName').textContent = ourProductNames[ourProduct.toString()];
+                document.getElementById('ourAmount').textContent = foodAmount + ' g';
+                document.getElementById('ourProductCalorie').textContent = ourProductCalorie + ' kcal';
+                
+                const replacementResult = document.getElementById('replacementResult');
+                const replacementIcon = document.getElementById('replacementIcon');
+                const replacementText = document.getElementById('replacementText');
+                const replacementValue = document.getElementById('replacementValue');
+                
+                replacementResult.classList.remove('cut', 'up', 'same');
+                
+                if (Math.abs(calorieChange) <= 5) {
+                    replacementResult.classList.add('same');
+                    replacementIcon.textContent = '➡️';
+                    replacementText.textContent = 'カロリーはほぼ同じです';
+                    replacementValue.textContent = '±' + Math.abs(calorieChange) + ' kcal';
+                } else if (calorieChange < 0) {
+                    replacementResult.classList.add('cut');
+                    replacementIcon.textContent = '✨';
+                    replacementText.textContent = 'カロリーカット！';
+                    replacementValue.textContent = Math.abs(calorieChange).toLocaleString() + ' kcal減 (' + Math.abs(changePercent) + '%↓)';
+                } else {
+                    replacementResult.classList.add('up');
+                    replacementIcon.textContent = '⬆️';
+                    replacementText.textContent = 'カロリーアップ';
+                    replacementValue.textContent = '+' + calorieChange.toLocaleString() + ' kcal (' + changePercent + '%↑)';
+                }
+
+                const resultDiv = document.getElementById('result');
+                resultDiv.classList.add('show');
+                
+                setTimeout(function() {
+                    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+
+            } catch (error) {
+                alert('計算中にエラーが発生しました: ' + error.message);
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('weight').value = '';
+            document.getElementById('neutered').value = '';
+            document.getElementById('activity').value = '';
+            document.getElementById('lifestage').value = '';
+            document.getElementById('foodType').value = '';
+            document.getElementById('foodAmount').value = '';
+            document.getElementById('ourProduct').value = '';
+            document.getElementById('result').classList.remove('show');
+        }
+
+        document.getElementById('calcButton').addEventListener('click', calculateCalories);
+        document.getElementById('clearButton').addEventListener('click', resetForm);
+    </script>
+</body>
+</html>
